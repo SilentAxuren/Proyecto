@@ -10,11 +10,14 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from pathlib import Path
 import os
+from pathlib import Path
+import mongoengine
 from dotenv import load_dotenv
 
+# Carga las variables del archivo .env
 load_dotenv()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -45,8 +48,6 @@ INSTALLED_APPS = [
     'recursos_humanos',
     'inventarios',
 ]
-
-DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -88,6 +89,8 @@ DATABASES = {
         'NAME': os.environ.get('MONGODB_NAME'),
     }
 }
+
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
 
 # Password validation
@@ -136,9 +139,8 @@ MAILERS = {
     },
 }
 
-import mongoengine
-
+# Conexión principal de MongoEngine utilizando tus variables de entorno seguras
 mongoengine.connect(
-    db='cluster0',
-    host='mongodb+srv://Andres:6r0dGzfSVZ8Awdbv@cluster0.iydpnyy.mongodb.net/'
+    db=os.environ.get('MONGODB_NAME', 'cluster0'),
+    host=os.environ.get('MONGO_URI')
 )
