@@ -72,4 +72,16 @@ El sistema **A.F.A.S.P.** integra múltiples niveles dentro de la arquitectura d
 
 ## 📄 Licencia
 
-Este proyecto fue desarrollado con fines estrictamente académicos para la **Pontificia Universidad Católica del Ecuador**.
+Este proyecto fue desarrollado con fines académicos para la **Pontificia Universidad Católica del Ecuador**.
+
+
+### Módulo de Producción
+- *En este módulo se crearon modelos para gestionar de forma integral el ciclo agrícola de la florícola (`Parcela`, `VariedadFlor`, `CicloCultivo` y `ControlCalidad`), permitiendo dar trazabilidad desde la siembra hasta la inspección previa a la exportación.
+
+**Problemática que resuelve:**
+La falta de un registro centralizado sobre las condiciones ambientales (como el porcentaje de humedad promedio) y los tiempos estimados de cosecha por variedad de flor genera pérdidas por riego inadecuado, retrasos en la planificación de cortes y mermas en la calidad de exportación.
+
+**Reglas de negocio principales:**
+1. **Asignación de cultivo:** Todo `CicloCultivo` debe estar vinculado obligatoriamente a una `Parcela` y a una `VariedadFlor` específica.
+2. **Monitoreo ambiental:** Cada ciclo registra la fecha de siembra, el porcentaje de humedad promedio y su estado actual (`En crecimiento`, `Cosechado`, etc.).
+3. **Estándar de exportación:** Para que un lote pase el `ControlCalidad` y sea marcado como aprobado para exportación (`aprobado_exportacion`), se evalúa la longitud del tallo en centímetros y el color según los estándares de la variedad.
