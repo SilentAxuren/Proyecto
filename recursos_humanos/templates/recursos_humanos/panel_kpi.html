@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Panel de indicadores (KPI) - RRHH</h1>
+<ul>
+    <li>Empleados activos: {{ total_empleados }}</li>
+    <li>Total horas trabajadas registradas: {{ total_horas }}</li>
+    <li>Asignaciones a parcela activas: {{ asignaciones_activas }}</li>
+</ul>
+{% endblock %}

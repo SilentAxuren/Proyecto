@@ -34,3 +34,15 @@ def asignar_parcela(request):
     else:
         form = AsignacionParcelaForm()
     return render(request, 'recursos_humanos/asignar_parcela.html', {'form': form, 'error': error})
+
+
+def panel_kpi(request):
+    total_empleados = Empleado.objects.filter(activo=True).count()
+    total_horas = sum(r.horas_trabajadas for r in RegistroJornada.objects.all())
+    asignaciones_activas = AsignacionParcela.objects.filter(activa=True).count()
+    contexto = {
+        'total_empleados': total_empleados,
+        'total_horas': total_horas,
+        'asignaciones_activas': asignaciones_activas,
+    }
+    return render(request, 'recursos_humanos/panel_kpi.html', contexto)
