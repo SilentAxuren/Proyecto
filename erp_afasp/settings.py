@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'produccion',
+    'produccion','inventarios',
 ]
 
 MIDDLEWARE = [
@@ -126,3 +126,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+import mongoengine
+
+mongoengine.connect(
+    db='cluster0',
+    host='mongodb+srv://Andres:6r0dGzfSVZ8Awdbv@cluster0.iydpnyy.mongodb.net/'
+)

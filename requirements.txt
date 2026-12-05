@@ -1,4 +1,8 @@
 asgiref==3.13.0
 Django==6.1.3
+dnspython==2.9.2
+mongoengine==0.29.3
+pymongo==4.20.2
+python-dotenv==1.2.4
 sqlparse==0.6.1
 tzdata==2026.6
