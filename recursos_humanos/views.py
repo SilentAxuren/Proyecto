@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
-from .models import Empleado, RegistroJornada
-from .forms import RegistroJornadaForm
+from .models import Empleado, RegistroJornada, AsignacionParcela
+from .forms import RegistroJornadaForm, AsignacionParcelaForm
 
 
 def lista_empleados(request):
@@ -17,3 +17,20 @@ def registrar_actividad(request):
     else:
         form = RegistroJornadaForm()
     return render(request, 'recursos_humanos/registrar_actividad.html', {'form': form})
+
+
+def asignar_parcela(request):
+    error = None
+    if request.method == 'POST':
+        form = AsignacionParcelaForm(request.POST)
+        if form.is_valid():
+            empleado = form.cleaned_data['empleado']
+            ya_asignado = AsignacionParcela.objects.filter(empleado=empleado, activa=True).exists()
+            if ya_asignado:
+                error = f"{empleado} ya tiene una asignacion activa. Debe finalizarla antes de crear otra."
+            else:
+                form.save()
+                return redirect('rrhh_lista_empleados')
+    else:
+        form = AsignacionParcelaForm()
+    return render(request, 'recursos_humanos/asignar_parcela.html', {'form': form, 'error': error})

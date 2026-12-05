@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Asignar empleado a parcela</h1>
+{% if error %}
+<p style="color:red;">{{ error }}</p>
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Asignar</button>
+</form>
+{% endblock %}

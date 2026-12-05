@@ -6,5 +6,6 @@
     <li>{{ empleado.nombres }} {{ empleado.apellidos }} — {{ empleado.cargo }}</li>
 {% endfor %}
 </ul>
-<a href="{% url 'rrhh_registrar_actividad' %}">Registrar actividad</a>
+<a href="{% url 'rrhh_registrar_actividad' %}">Registrar actividad</a> |
+<a href="{% url 'rrhh_asignar_parcela' %}">Asignar a parcela</a>
 {% endblock %}
