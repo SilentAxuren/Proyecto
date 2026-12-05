@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>DSS - Redistribucion de personal</h1>
+
+<h2>Empleados disponibles para reasignar</h2>
+<ul>
+{% for e in disponibles %}
+    <li>{{ e.nombres }} {{ e.apellidos }} ({{ e.cargo }})</li>
+{% empty %}
+    <li>No hay empleados disponibles en este momento.</li>
+{% endfor %}
+</ul>
+
+<h2>Empleados actualmente asignados</h2>
+<ul>
+{% for e in asignados %}
+    <li>{{ e.nombres }} {{ e.apellidos }} ({{ e.cargo }})</li>
+{% empty %}
+    <li>Ningun empleado asignado actualmente.</li>
+{% endfor %}
+</ul>
+{% endblock %}

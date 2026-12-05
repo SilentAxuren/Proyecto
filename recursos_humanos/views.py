@@ -46,3 +46,17 @@ def panel_kpi(request):
         'asignaciones_activas': asignaciones_activas,
     }
     return render(request, 'recursos_humanos/panel_kpi.html', contexto)
+
+
+def redistribucion_personal(request):
+    empleados_disponibles = Empleado.objects.filter(activo=True).exclude(
+        id__in=AsignacionParcela.objects.filter(activa=True).values_list('empleado_id', flat=True)
+    )
+    empleados_asignados = Empleado.objects.filter(activo=True).filter(
+        id__in=AsignacionParcela.objects.filter(activa=True).values_list('empleado_id', flat=True)
+    )
+    contexto = {
+        'disponibles': empleados_disponibles,
+        'asignados': empleados_asignados,
+    }
+    return render(request, 'recursos_humanos/redistribucion.html', contexto)
