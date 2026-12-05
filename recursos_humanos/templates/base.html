@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}ERP A.F.A.S.P.{% endblock %}</title>
+</head>
+<body>
+    <nav>
+        <a href="/">Inicio</a>
+        <a href="/recursos-humanos/">Recursos Humanos</a>
+        <a href="/produccion/">Producción</a>
+        <a href="/inventarios/">Inventarios</a>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
