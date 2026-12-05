@@ -49,3 +49,15 @@ El sistema procesa datos históricos e hiperlocales (como humedad y tiempos ópt
 1. **Clonar el repositorio:**
    ```bash
    git clone [https://github.com/tu-usuario/PST-Floricultura.git](https://github.com/tu-usuario/PST-Floricultura.git)
+
+
+### Modulo de Producción
+* *En este modulo se crearon modeloa para gestionar de forma integral el ciclo agrícola de la florícola (`Parcela`, `VariedadFlor`, `CicloCultivo` y `ControlCalidad`), permitiendo dar trazabilidad desde la siembra hasta la inspección previa a la exportación.
+
+**Problemática que resuelve:**
+La falta de un registro centralizado sobre las condiciones ambientales (como el porcentaje de humedad promedio) y los tiempos estimados de cosecha por variedad de flor genera pérdidas por riego inadecuado, retrasos en la planificación de cortes y mermas en la calidad de exportación.
+
+**Reglas de negocio principales:**
+1. **Asignación de cultivo:** Todo `CicloCultivo` debe estar vinculado obligatoriamente a una `Parcela` y a una `VariedadFlor` específica.
+2. **Monitoreo ambiental:** Cada ciclo registra la fecha de siembra, el porcentaje de humedad promedio y su estado actual (`En crecimiento`, `Cosechado`, etc.).
+3. **Estándar de exportación:** Para que un lote pase el `ControlCalidad` y sea marcado como aprobado para exportación (`aprobado_exportacion`), se evalúa la longitud del tallo en centímetros y el color según los estándares de la variedad.
