@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'produccion',
-    'recursos_humanos'
+    'recursos_humanos',
+    'inventarios',
 ]
 
 DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
@@ -134,3 +135,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+import mongoengine
+
+mongoengine.connect(
+    db='cluster0',
+    host='mongodb+srv://Andres:6r0dGzfSVZ8Awdbv@cluster0.iydpnyy.mongodb.net/'
+)
