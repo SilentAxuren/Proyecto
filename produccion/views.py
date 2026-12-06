@@ -4,6 +4,7 @@ from .models import CicloCultivo
 from django.shortcuts import render
 from .models import ControlCalidad
 
+
 def registrar_cosecha(request, ciclo_id):
     cultivo = CicloCultivo.objects.get(id=ciclo_id)
     # Lógica TPS de recolección
@@ -41,3 +42,36 @@ def panel_mis_produccion(request):
     }
     
     return render(request, 'produccion/mis_panel.html', contexto)
+
+def simulador_dss_produccion(request):
+    recomendacion = None
+    escenario_activo = None
+    humedad_ingresada = None
+    dias_estimados = None
+
+    if request.method == 'POST':
+        # Capturamos el supuesto dinámico que el usuario modifica en la pantalla
+        humedad_ingresada = float(request.POST.get('humedad', 65.0))
+        estacion = request.POST.get('estacion', 'seca')
+
+        # Algoritmo DSS con análisis de sensibilidad según supuestos de cultivo
+        if estacion == 'seca' and humedad_ingresada < 60.0:
+            recomendacion = "⚠️ Riesgo Alto - Postergar Cultivo (Requiere sistema de riego suplementario)"
+            escenario_activo = "Escenario A: Déficit Hídrico"
+            dias_estimados = 120
+        elif estacion == 'lluviosa' or humedad_ingresada >= 60.0:
+            recomendacion = "✅ Recomendado para Siembra Óptima (Condiciones ideales de humedad)"
+            escenario_activo = "Escenario B: Producción Favorable"
+            dias_estimados = 90
+        else:
+            recomendacion = "🔍 Condición Moderada - Evaluar Lote Específico"
+            escenario_activo = "Escenario C: Transición"
+            dias_estimados = 105
+
+    contexto = {
+        'recomendacion': recomendacion,
+        'escenario_activo': escenario_activo,
+        'humedad_ingresada': humedad_ingresada,
+        'dias_estimados': dias_estimados,
+    }
+    return render(request, 'produccion/dss_simulador.html', contexto)

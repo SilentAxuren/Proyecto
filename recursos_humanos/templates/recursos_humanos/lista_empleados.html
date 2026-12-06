@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Empleados</h1>
+<ul>
+{% for empleado in empleados %}
+    <li>{{ empleado.nombres }} {{ empleado.apellidos }} — {{ empleado.cargo }}</li>
+{% endfor %}
+</ul>
+<a href="{% url 'rrhh_registrar_actividad' %}">Registrar actividad</a>
+{% endblock %}

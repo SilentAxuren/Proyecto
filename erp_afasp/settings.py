@@ -10,7 +10,13 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+import mongoengine
+from dotenv import load_dotenv
+
+# Carga las variables del archivo .env
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -31,13 +37,16 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
+    'django_mongodb_backend',
+    'erp_afasp.apps.MongoAdminConfig',
+    'erp_afasp.apps.MongoAuthConfig',
+    'erp_afasp.apps.MongoContentTypesConfig',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'produccion','inventarios',
+    'produccion',
+    'recursos_humanos',
+    'inventarios',
 ]
 
 MIDDLEWARE = [
@@ -75,10 +84,13 @@ WSGI_APPLICATION = 'erp_afasp.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django_mongodb_backend',
+        'HOST': os.environ.get('MONGODB_URI'),
+        'NAME': os.environ.get('MONGODB_NAME'),
     }
 }
+
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
 
 # Password validation
@@ -127,9 +139,8 @@ MAILERS = {
     },
 }
 
-import mongoengine
-
+# Conexión principal de MongoEngine utilizando tus variables de entorno seguras
 mongoengine.connect(
-    db='cluster0',
-    host='mongodb+srv://Andres:6r0dGzfSVZ8Awdbv@cluster0.iydpnyy.mongodb.net/'
+    db=os.environ.get('MONGODB_NAME', 'cluster0'),
+    host=os.environ.get('MONGO_URI')
 )
