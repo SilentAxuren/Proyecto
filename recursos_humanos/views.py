@@ -2,11 +2,12 @@ from django.shortcuts import render, redirect
 from .models import Empleado, RegistroJornada, AsignacionParcela
 from .forms import RegistroJornadaForm, AsignacionParcelaForm
 
-
 def lista_empleados(request):
+    asignaciones = {a.empleado_id: a.parcela for a in AsignacionParcela.objects.filter(activa=True)}
     empleados = Empleado.objects.all()
+    for e in empleados:
+        e.parcela_actual = asignaciones.get(e.id)
     return render(request, 'recursos_humanos/lista_empleados.html', {'empleados': empleados})
-
 
 def registrar_actividad(request):
     if request.method == 'POST':
@@ -17,7 +18,6 @@ def registrar_actividad(request):
     else:
         form = RegistroJornadaForm()
     return render(request, 'recursos_humanos/registrar_actividad.html', {'form': form})
-
 
 def asignar_parcela(request):
     error = None
@@ -35,7 +35,6 @@ def asignar_parcela(request):
         form = AsignacionParcelaForm()
     return render(request, 'recursos_humanos/asignar_parcela.html', {'form': form, 'error': error})
 
-
 def panel_kpi(request):
     total_empleados = Empleado.objects.filter(activo=True).count()
     total_horas = sum(r.horas_trabajadas for r in RegistroJornada.objects.all())
@@ -46,7 +45,6 @@ def panel_kpi(request):
         'asignaciones_activas': asignaciones_activas,
     }
     return render(request, 'recursos_humanos/panel_kpi.html', contexto)
-
 
 def redistribucion_personal(request):
     empleados_disponibles = Empleado.objects.filter(activo=True).exclude(
