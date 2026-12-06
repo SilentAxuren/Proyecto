@@ -1,22 +1,39 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>DSS - Redistribucion de personal</h1>
-
-<h2>Empleados disponibles para reasignar</h2>
+<div class="card">
+<h1><i class="ti ti-arrows-transfer-up-down" aria-hidden="true"></i> DSS - Redistribución de personal</h1>
+<div class="recomendacion"><i class="ti ti-bulb" aria-hidden="true"></i><div><strong>Recomendación del sistema:</strong> {{ recomendacion }}</div></div>
+<canvas id="chartRedistribucion" height="100"></canvas>
+</div>
+<div class="card">
+<h2><i class="ti ti-user-check" aria-hidden="true"></i> Empleados disponibles para reasignar</h2>
 <ul>
 {% for e in disponibles %}
-    <li>{{ e.nombres }} {{ e.apellidos }} ({{ e.cargo }})</li>
+<li>{{ e.nombres }} {{ e.apellidos }} ({{ e.cargo }})</li>
 {% empty %}
-    <li>No hay empleados disponibles en este momento.</li>
+<li>No hay empleados disponibles en este momento.</li>
 {% endfor %}
 </ul>
-
-<h2>Empleados actualmente asignados</h2>
+</div>
+<div class="card">
+<h2><i class="ti ti-map-pin" aria-hidden="true"></i> Empleados actualmente asignados</h2>
 <ul>
 {% for e in asignados %}
-    <li>{{ e.nombres }} {{ e.apellidos }} ({{ e.cargo }})</li>
+<li>{{ e.nombres }} {{ e.apellidos }} ({{ e.cargo }})</li>
 {% empty %}
-    <li>Ningun empleado asignado actualmente.</li>
+<li>Ningún empleado asignado actualmente.</li>
 {% endfor %}
 </ul>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById('chartRedistribucion'), {
+  type: 'bar',
+  data: {
+    labels: ['Disponibles', 'Asignados'],
+    datasets: [{ label: 'Empleados', data: [{{ total_disponibles }}, {{ total_asignados }}], backgroundColor: ['#2b4a52', '#d97a63'] }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
 {% endblock %}

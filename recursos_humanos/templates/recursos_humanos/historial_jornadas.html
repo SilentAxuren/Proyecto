@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+<h1><i class="ti ti-history" aria-hidden="true"></i> Historial de jornadas (reporte)</h1>
+<form method="get" class="filtro-form">
+    <select name="empleado">
+        <option value="">Todos los empleados</option>
+        {% for e in empleados %}
+        <option value="{{ e.pk }}" {% if empleado_id == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nombres }} {{ e.apellidos }}</option>
+        {% endfor %}
+    </select>
+    <select name="tipo">
+        <option value="">Todos los tipos</option>
+        {% for valor, etiqueta in tipos %}
+        <option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit"><i class="ti ti-filter" aria-hidden="true"></i> Filtrar</button>
+    {% if empleado_id or tipo %}<a class="btn" href="{% url 'rrhh_historial' %}"><i class="ti ti-x" aria-hidden="true"></i> Limpiar</a>{% endif %}
+</form>
+<table class="table">
+<tr><th>Fecha</th><th>Empleado</th><th>Actividad</th><th>Horas</th></tr>
+{% for r in registros %}
+<tr><td>{{ r.fecha }}</td><td>{{ r.empleado }}</td><td>{{ r.get_tipo_display }}</td><td>{{ r.horas_trabajadas }}</td></tr>
+{% empty %}
+<tr><td colspan="4">No hay registros que coincidan con el filtro.</td></tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,11 +1,35 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Empleados</h1>
-<ul>
+<div class="card">
+<h1><i class="ti ti-users" aria-hidden="true"></i> Empleados</h1>
+<form method="get" class="filtro-form">
+    <input type="text" name="q" placeholder="Buscar por nombre o apellido" value="{{ query }}">
+    <button type="submit"><i class="ti ti-search" aria-hidden="true"></i> Buscar</button>
+    {% if query %}<a class="btn" href="{% url 'rrhh_lista_empleados' %}"><i class="ti ti-x" aria-hidden="true"></i> Limpiar</a>{% endif %}
+</form>
+<table class="table">
+<tr><th>Nombre</th><th>Cargo</th><th>Parcela asignada</th><th></th></tr>
 {% for empleado in empleados %}
-    <li>{{ empleado.nombres }} {{ empleado.apellidos }} — {{ empleado.cargo }} — Parcela: {{ empleado.parcela_actual|default:"Sin asignar" }}</li>
+<tr>
+<td>{{ empleado.nombres }} {{ empleado.apellidos }}</td>
+<td>{{ empleado.cargo }}</td>
+<td>{{ empleado.parcela_actual|default:"Sin asignar" }}</td>
+<td>
+{% if empleado.asignacion_id %}
+<a class="btn" href="{% url 'rrhh_finalizar_asignacion' asignacion_id=empleado.asignacion_id %}"><i class="ti ti-x" aria-hidden="true"></i> Finalizar</a>
+{% endif %}
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="4">No se encontraron empleados.</td></tr>
 {% endfor %}
-</ul>
-<a href="{% url 'rrhh_registrar_actividad' %}">Registrar actividad</a> |
-<a href="{% url 'rrhh_asignar_parcela' %}">Asignar a parcela</a>
+</table>
+<a class="btn" href="{% url 'rrhh_crear_empleado' %}"><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</a>
+<a class="btn" href="{% url 'rrhh_crear_cargo' %}"><i class="ti ti-briefcase" aria-hidden="true"></i> Cargos</a>
+<a class="btn" href="{% url 'rrhh_registrar_actividad' %}"><i class="ti ti-droplet" aria-hidden="true"></i> Registrar actividad</a>
+<a class="btn" href="{% url 'rrhh_asignar_parcela' %}"><i class="ti ti-seedling" aria-hidden="true"></i> Asignar a parcela</a>
+<a class="btn" href="{% url 'rrhh_panel_kpi' %}"><i class="ti ti-chart-bar" aria-hidden="true"></i> Panel KPI (MIS)</a>
+<a class="btn" href="{% url 'rrhh_redistribucion' %}"><i class="ti ti-arrows-transfer-up-down" aria-hidden="true"></i> Redistribución (DSS)</a>
+<a class="btn" href="{% url 'rrhh_historial' %}"><i class="ti ti-history" aria-hidden="true"></i> Historial (Reportes)</a>
+</div>
 {% endblock %}

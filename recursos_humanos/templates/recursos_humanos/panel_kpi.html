@@ -1,9 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Panel de indicadores (KPI) - RRHH</h1>
-<ul>
-    <li>Empleados activos: {{ total_empleados }}</li>
-    <li>Total horas trabajadas registradas: {{ total_horas }}</li>
-    <li>Asignaciones a parcela activas: {{ asignaciones_activas }}</li>
-</ul>
+<h1><i class="ti ti-chart-bar" aria-hidden="true"></i> Panel de indicadores (KPI) - RRHH</h1>
+<div class="stat-grid">
+<div class="stat-card"><i class="ti ti-users"></i><div><div class="label">Empleados activos</div><div class="value">{{ total_empleados }}</div></div></div>
+<div class="stat-card"><i class="ti ti-clock"></i><div><div class="label">Horas trabajadas registradas</div><div class="value">{{ total_horas }}</div></div></div>
+<div class="stat-card"><i class="ti ti-map-pin"></i><div><div class="label">Asignaciones activas</div><div class="value">{{ asignaciones_activas }}</div></div></div>
+</div>
+<div class="card">
+<h2><i class="ti ti-droplet" aria-hidden="true"></i> Horas trabajadas por tipo de actividad</h2>
+<canvas id="chartTipo" height="100"></canvas>
+</div>
+{{ labels_tipo|json_script:"labels-tipo" }}
+{{ valores_tipo|json_script:"valores-tipo" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labelsTipo = JSON.parse(document.getElementById('labels-tipo').textContent);
+const valoresTipo = JSON.parse(document.getElementById('valores-tipo').textContent);
+new Chart(document.getElementById('chartTipo'), {
+  type: 'bar',
+  data: { labels: labelsTipo, datasets: [{ label: 'Horas', data: valoresTipo, backgroundColor: '#2b4a52' }] },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
 {% endblock %}
