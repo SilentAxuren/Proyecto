@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+<h1><i class="ti ti-pencil" aria-hidden="true"></i> Editar cargo: {{ cargo.nombre }}</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit"><i class="ti ti-check" aria-hidden="true"></i> Guardar cambios</button>
+    <a class="btn" href="{% url 'rrhh_crear_cargo' %}"><i class="ti ti-x" aria-hidden="true"></i> Cancelar</a>
+</form>
+</div>
+{% endblock %}

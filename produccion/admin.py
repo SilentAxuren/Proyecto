@@ -1,3 +1,7 @@
 from django.contrib import admin
+from .models import CicloCultivo, ControlCalidad, Parcela, VariedadFlor
 
-# Register your models here.
+admin.site.register(CicloCultivo)
+admin.site.register(ControlCalidad)
+admin.site.register(Parcela)
+admin.site.register(VariedadFlor)

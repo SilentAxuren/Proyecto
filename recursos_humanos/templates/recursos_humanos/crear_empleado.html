@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+<h1><i class="ti ti-user-plus" aria-hidden="true"></i> Nuevo empleado</h1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit"><i class="ti ti-check" aria-hidden="true"></i> Guardar</button>
+</form>
+</div>
+{% endblock %}

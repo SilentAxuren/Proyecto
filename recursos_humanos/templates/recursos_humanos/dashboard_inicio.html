@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard - Recursos Humanos</h1>
+<div class="stat-grid">
+<div class="stat-card"><i class="ti ti-users"></i><div><div class="label">Empleados activos</div><div class="value">{{ total_empleados }}</div></div></div>
+<div class="stat-card"><i class="ti ti-clock"></i><div><div class="label">Horas trabajadas</div><div class="value">{{ total_horas }}</div></div></div>
+<div class="stat-card"><i class="ti ti-map-pin"></i><div><div class="label">Asignaciones activas</div><div class="value">{{ asignaciones_activas }}</div></div></div>
+</div>
+<div class="card">
+<h2><i class="ti ti-bulb" aria-hidden="true"></i> Recomendación del sistema (DSS)</h2>
+<div class="recomendacion"><i class="ti ti-bulb" aria-hidden="true"></i><div>{{ recomendacion }}</div></div>
+</div>
+<div class="card">
+<h2><i class="ti ti-history" aria-hidden="true"></i> Actividad reciente</h2>
+<table class="table">
+<tr><th>Fecha</th><th>Empleado</th><th>Actividad</th><th>Horas</th></tr>
+{% for r in ultimos_registros %}
+<tr><td>{{ r.fecha }}</td><td>{{ r.empleado }}</td><td>{{ r.get_tipo_display }}</td><td>{{ r.horas_trabajadas }}</td></tr>
+{% empty %}
+<tr><td colspan="4">No hay registros aún.</td></tr>
+{% endfor %}
+</table>
+</div>
+<div class="card">
+<a class="btn" href="{% url 'rrhh_lista_empleados' %}"><i class="ti ti-users" aria-hidden="true"></i> Ver empleados</a>
+<a class="btn" href="{% url 'rrhh_crear_cargo' %}"><i class="ti ti-briefcase" aria-hidden="true"></i> Cargos</a>
+<a class="btn" href="{% url 'rrhh_panel_kpi' %}"><i class="ti ti-chart-bar" aria-hidden="true"></i> Panel KPI (MIS)</a>
+<a class="btn" href="{% url 'rrhh_redistribucion' %}"><i class="ti ti-arrows-transfer-up-down" aria-hidden="true"></i> Redistribución (DSS)</a>
+<a class="btn" href="{% url 'rrhh_historial' %}"><i class="ti ti-history" aria-hidden="true"></i> Historial completo</a>
+</div>
+{% endblock %}

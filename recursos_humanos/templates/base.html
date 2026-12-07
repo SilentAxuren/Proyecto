@@ -1,18 +1,42 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <title>{% block title %}ERP A.F.A.S.P.{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    <link rel="stylesheet" href="{% static 'recursos_humanos/css/style.css' %}">
 </head>
 <body>
-    <nav>
-        <a href="/">Inicio</a>
-        <a href="/recursos-humanos/">Recursos Humanos</a>
-        <a href="/produccion/">Producción</a>
-        <a href="/inventarios/">Inventarios</a>
-    </nav>
-    <main>
-        {% block content %}{% endblock %}
-    </main>
+<a href="#main-content" class="skip-link">Saltar al contenido</a>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-wrap">
+            <img src="{% static 'recursos_humanos/img/logo.png' %}" alt="A.F.A.S.P. by P.T.S. - Soluciones eficientes">
+        </div>
+        <nav aria-label="Navegación principal">
+            <a class="nav-item" href="/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-home"></i></span><span class="nav-label">Inicio</span></a>
+            <a class="nav-item" href="/recursos-humanos/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-users"></i></span><span class="nav-label">Recursos Humanos</span></a>
+            <a class="nav-item" href="/produccion/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-leaf"></i></span><span class="nav-label">Producción</span></a>
+            <a class="nav-item" href="/inventarios/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-package"></i></span><span class="nav-label">Inventarios</span></a>
+        </nav>
+    </aside>
+    <div class="main">
+        <div class="topbar"><i class="ti ti-users" aria-hidden="true"></i> Módulo de Recursos Humanos</div>
+        <main class="content" id="main-content">
+            {% if messages %}
+            <div class="mensajes">
+            {% for message in messages %}
+            <p class="{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                <i class="ti {% if message.tags == 'error' %}ti-alert-triangle{% else %}ti-circle-check{% endif %}" aria-hidden="true"></i>
+                {{ message }}
+            </p>
+            {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
 </body>
 </html>
