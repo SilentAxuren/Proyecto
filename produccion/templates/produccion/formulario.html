@@ -1,0 +1,21 @@
+{% extends "produccion/base_produccion.html" %}
+{% block content %}
+<div class="card">
+    <h1><i class="ti {{ icono }}" aria-hidden="true"></i> {{ titulo }}</h1>
+    {% if ayuda %}<p>{{ ayuda }}</p>{% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form %}
+        <div class="campo">
+            {{ campo.label_tag }}
+            {{ campo }}
+            {% if campo.help_text %}<span class="helptext">{{ campo.help_text }}</span>{% endif %}
+            {{ campo.errors }}
+        </div>
+        {% endfor %}
+        {{ form.non_field_errors }}
+        <button type="submit"><i class="ti ti-check" aria-hidden="true"></i> Guardar</button>
+        <a class="btn btn-sec" href="{% url 'produccion_dashboard' %}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

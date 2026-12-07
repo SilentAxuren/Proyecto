@@ -16,7 +16,7 @@ import mongoengine
 from dotenv import load_dotenv
 
 # Carga las variables del archivo .env
-load_dotenv()
+load_dotenv(override=True)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -79,7 +79,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'erp_afasp.wsgi.application'
 
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv(override=True)
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
@@ -95,6 +95,15 @@ DATABASES = {
 
 
 DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
+
+# Las apps internas de Django necesitan migraciones propias con ObjectIdAutoField
+# (las predeterminadas usan AutoField numérico y fallan en MongoDB).
+MIGRATION_MODULES = {
+    "admin": "mongo_migrations.admin",
+    "auth": "mongo_migrations.auth",
+    "contenttypes": "mongo_migrations.contenttypes",
+}
+
 
 
 # Password validation

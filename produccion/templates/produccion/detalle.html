@@ -1,0 +1,56 @@
+{% extends "produccion/base_produccion.html" %}
+{% block content %}
+<div class="card">
+    <h1><i class="ti ti-plant" aria-hidden="true"></i> {{ ciclo.variedad.nombre_flor }} en {{ ciclo.parcela.nombre }}</h1>
+    <p><strong>Estado:</strong> {{ ciclo.estado }} · <strong>Siembra:</strong> {{ ciclo.fecha_siembra|date:"d/m/Y" }} · <strong>Humedad actual:</strong> {{ ciclo.humedad_promedio }}%</p>
+    <p><strong>Transacción de siembra:</strong> <span class="mono">{{ ciclo.id_transaccion_siembra|default:"—" }}</span></p>
+    {% if ciclo.estado == CRECIMIENTO %}
+        <a class="btn" href="{% url 'produccion_riego' ciclo.pk %}"><i class="ti ti-droplet" aria-hidden="true"></i> Registrar riego</a>
+        <a class="btn" href="{% url 'produccion_cosecha' ciclo.pk %}"><i class="ti ti-scissors" aria-hidden="true"></i> Registrar cosecha</a>
+    {% elif ciclo.estado == COSECHADO %}
+        <a class="btn" href="{% url 'produccion_calidad' ciclo.pk %}"><i class="ti ti-certificate" aria-hidden="true"></i> Evaluar calidad</a>
+    {% endif %}
+    <a class="btn btn-sec" href="{% url 'produccion_dashboard' %}">Volver al panel</a>
+</div>
+
+{% if ciclo.id_transaccion_cosecha %}
+<div class="card">
+    <h2><i class="ti ti-link" aria-hidden="true"></i> Trazabilidad con Inventarios</h2>
+    <p><strong>Cosecha:</strong> {{ ciclo.cantidad_tallos_cosechados }} tallos el {{ ciclo.fecha_cosecha|date:"d/m/Y" }} ·
+       <strong>ID de transacción de origen:</strong> <span class="mono">{{ ciclo.id_transaccion_cosecha }}</span></p>
+    {% if lote %}
+    <p class="success"><i class="ti ti-circle-check" aria-hidden="true"></i>
+        Inventarios registró el lote <span class="mono">{{ lote.codigo_lote }}</span>: {{ lote.cantidad_tallos }} tallos de {{ lote.variedad_flor }} ({{ lote.calidad }}), ingresado el {{ lote.fecha_ingreso|date:"d/m/Y H:i" }}.</p>
+    {% elif ciclo.estado == "Lote descartado" %}
+    <p class="error"><i class="ti ti-alert-triangle" aria-hidden="true"></i> El lote fue descartado por calidad: no existe registro en Inventarios.</p>
+    {% else %}
+    <p class="recomendacion"><i class="ti ti-clock" aria-hidden="true"></i> Pendiente de control de calidad: aún no ingresa a Inventarios.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h2><i class="ti ti-droplet" aria-hidden="true"></i> Riegos</h2>
+    <table class="table">
+        <thead><tr><th>Fecha</th><th>Litros</th><th>Humedad medida</th></tr></thead>
+        <tbody>
+        {% for r in riegos %}<tr><td>{{ r.fecha|date:"d/m/Y" }}</td><td>{{ r.litros }}</td><td>{{ r.humedad_medida }}%</td></tr>
+        {% empty %}<tr><td colspan="3">Sin riegos registrados.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2><i class="ti ti-certificate" aria-hidden="true"></i> Controles de calidad</h2>
+    <table class="table">
+        <thead><tr><th>Fecha</th><th>Longitud</th><th>Color</th><th>Forma</th><th>Resultado</th></tr></thead>
+        <tbody>
+        {% for c in controles %}
+        <tr><td>{{ c.fecha|date:"d/m/Y H:i" }}</td><td>{{ c.longitud_cm }} cm</td><td>{{ c.color }}</td><td>{{ c.forma }}</td>
+            <td>{% if c.aprobado_exportacion %}<span class="badge ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Aprobado</span>
+                {% else %}<span class="badge mal"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Rechazado: {{ c.motivo_rechazo }}</span>{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="5">Sin controles de calidad.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "produccion/base_produccion.html" %}
+{% block content %}
+<div class="card">
+    <h1><i class="ti {{ icono }}" aria-hidden="true"></i> {{ titulo }}</h1>
+    <div class="tabla-scroll">
+    <table class="table">
+        <thead><tr>{% for c in columnas %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for fila in filas %}<tr>{% for celda in fila %}<td>{{ celda }}</td>{% endfor %}</tr>
+        {% empty %}<tr><td colspan="{{ columnas|length }}">Aún no hay registros.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+<div class="card">
+    <h2><i class="ti ti-plus" aria-hidden="true"></i> Agregar nuevo</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for campo in form %}
+        <div class="campo">{{ campo.label_tag }} {{ campo }} {{ campo.errors }}</div>
+        {% endfor %}
+        <button type="submit"><i class="ti ti-check" aria-hidden="true"></i> Guardar</button>
+    </form>
+</div>
+{% endblock %}

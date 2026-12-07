@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Producción · ERP A.F.A.S.P.{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+    <link rel="stylesheet" href="{% static 'recursos_humanos/css/style.css' %}">
+    <style>
+        .subnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+        .subnav a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:#fff;color:var(--dark);text-decoration:none;border:1px solid #d9dcd8;font-size:14px;}
+        .subnav a:hover{background:#eef3f2;}
+        .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:600;background:#eef3f2;color:var(--dark);}
+        .badge.ok{background:#eaf6ee;color:#1f5c3a;} .badge.mal{background:#fdeceb;color:#9b2922;} .badge.pend{background:#fdf1ec;color:#a4492f;}
+        .mono{font-family:Consolas,monospace;font-size:13px;}
+        .errorlist{color:#9b2922;list-style:none;padding:0;margin:4px 0;font-weight:600;}
+        .helptext{display:block;color:var(--muted);font-size:13px;}
+        .btn-sec{background:#fff;color:var(--dark);border:1px solid var(--dark);}
+        .btn-sec:hover{background:#eef3f2;}
+        .tabla-scroll{overflow-x:auto;}
+        tr.fila-reco td{background:#eaf6ee;font-weight:600;}
+        form .campo{margin-bottom:12px;}
+        form label{display:block;font-weight:600;margin-bottom:4px;}
+    </style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Saltar al contenido</a>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-wrap">
+            <img src="{% static 'recursos_humanos/img/logo.png' %}" alt="A.F.A.S.P. by P.T.S. - Soluciones eficientes">
+        </div>
+        <nav aria-label="Navegación principal">
+            <a class="nav-item" href="/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-home"></i></span><span class="nav-label">Inicio</span></a>
+            <a class="nav-item" href="/recursos-humanos/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-users"></i></span><span class="nav-label">Recursos Humanos</span></a>
+            <a class="nav-item" href="/produccion/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-leaf"></i></span><span class="nav-label">Producción</span></a>
+            <a class="nav-item" href="/inventarios/"><span class="nav-icon" aria-hidden="true"><i class="ti ti-package"></i></span><span class="nav-label">Inventarios</span></a>
+        </nav>
+    </aside>
+    <div class="main">
+        <div class="topbar"><i class="ti ti-leaf" aria-hidden="true"></i> Módulo de Producción</div>
+        <main class="content" id="main-content">
+            {% if messages %}
+            <div class="mensajes">
+            {% for message in messages %}
+            <p class="{% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                <i class="ti {% if message.tags == 'error' %}ti-alert-triangle{% else %}ti-circle-check{% endif %}" aria-hidden="true"></i>
+                {{ message }}
+            </p>
+            {% endfor %}
+            </div>
+            {% endif %}
+            <nav class="subnav" aria-label="Opciones de Producción">
+                <a href="{% url 'produccion_dashboard' %}"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Panel</a>
+                <a href="{% url 'produccion_siembra' %}"><i class="ti ti-seeding" aria-hidden="true"></i> Registrar siembra</a>
+                <a href="{% url 'produccion_parcelas' %}"><i class="ti ti-map-pin" aria-hidden="true"></i> Parcelas</a>
+                <a href="{% url 'produccion_variedades' %}"><i class="ti ti-flower" aria-hidden="true"></i> Variedades</a>
+                <a href="{% url 'panel_mis_produccion' %}"><i class="ti ti-chart-bar" aria-hidden="true"></i> Indicadores (MIS)</a>
+                <a href="{% url 'simulador_dss_produccion' %}"><i class="ti ti-scale" aria-hidden="true"></i> Decisión de siembra (DSS)</a>
+            </nav>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+</body>
+</html>

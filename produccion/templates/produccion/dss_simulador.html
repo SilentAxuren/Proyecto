@@ -1,57 +1,61 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Simulador DSS - Producción</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f8f9fa; color: #333; }
-        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 650px; margin: auto; }
-        h2 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-weight: bold; margin-bottom: 5px; }
-        input, select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
-        .btn { background: #27ae60; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 16px; width: 100%; }
-        .btn:hover { background: #219653; }
-        .resultado { margin-top: 20px; background: #e8f8f5; border-left: 5px solid #27ae60; padding: 15px; border-radius: 4px; }
-        .back-link { display: inline-block; margin-top: 15px; text-decoration: none; color: #3498db; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>Simulador de Apoyo a Decisiones (DSS) - Siembra</h2>
-        <p>Ajuste los supuestos climáticos y de humedad para evaluar alternativas gerenciales antes de autorizar la siembra.</p>
-        
-        <form method="POST">
-            {% csrf_token %}
-            <div class="form-group">
-                <label for="estacion">Estación del Año / Ciclo Climático:</label>
-                <select name="estacion" id="estacion">
-                    <option value="seca">Época Seca</option>
-                    <option value="lluviosa">Época Lluviosa</option>
-                </select>
-            </div>
+{% extends "produccion/base_produccion.html" %}
+{% block content %}
+<div class="card">
+    <h1><i class="ti ti-scale" aria-hidden="true"></i> Decisión de siembra (DSS)</h1>
+    <p><strong>Decisión:</strong> ¿Qué variedad de flor conviene sembrar en una parcela para maximizar el ingreso esperado?</p>
+    <p><strong>Restricción:</strong> la variedad debe poder cosecharse dentro de los días disponibles hasta la fecha de entrega.
+       <strong>Criterio:</strong> ingreso esperado = tallos esperados × % exportación histórico × precio por tallo. El rendimiento y el % de exportación salen de los lotes y controles de calidad ya registrados en el ERP.</p>
+    {% if hay_variedades %}
+    <form method="get" novalidate>
+        {% for campo in form %}
+        <div class="campo">{{ campo.label_tag }} {{ campo }} {{ campo.errors }}</div>
+        {% endfor %}
+        <button type="submit"><i class="ti ti-player-play" aria-hidden="true"></i> Comparar alternativas</button>
+    </form>
+    {% else %}
+    <p class="error"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Registra al menos 2 variedades de flor para poder compararlas.</p>
+    {% endif %}
+</div>
 
-            <div class="form-group">
-                <label for="humedad">Porcentaje de Humedad Promedio en Parcela (%):</label>
-                <input type="number" step="0.1" name="humedad" id="humedad" value="65.0" required>
-            </div>
-
-            <button type="submit" class="btn">Simular Escenario Gerencial</button>
-        </form>
-
-        {% if recomendacion %}
-        <div class="resultado">
-            <h3>Resultado del Análisis de Sensibilidad:</h3>
-            <p><strong>Escenario Evaluado:</strong> {{ escenario_activo }}</p>
-            <p><strong>Humedad analizada:</strong> {{ humedad_ingresada }}%</p>
-            <p><strong>Recomendación Estratégica:</strong> {{ recomendacion }}</p>
-            {% if dias_estimados %}
-            <p><strong>Tiempo estimado de maduración/cosecha:</strong> ~{{ dias_estimados }} días</p>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        <a href="javascript:history.back()" class="back-link">← Volver al ERP</a>
+{% if resultados %}
+<div class="card">
+    <h2><i class="ti ti-list-details" aria-hidden="true"></i> Alternativas comparadas — {{ parcela.nombre }} ({{ area }} m²)</h2>
+    <p>Supuestos: humedad {{ humedad }}%, {{ dias }} días disponibles.</p>
+    <div class="tabla-scroll">
+    <table class="table">
+        <thead><tr><th>Variedad</th><th>Días a cosecha</th><th>Rend. (tallos/m²)</th><th>% exportación</th><th>Factor humedad</th><th>Tallos esperados</th><th>Ingreso esperado</th><th>Restricción</th></tr></thead>
+        <tbody>
+        {% for r in resultados %}
+        <tr {% if recomendada and r.nombre == recomendada.nombre %}class="fila-reco"{% endif %}>
+            <td>{{ r.nombre }}{% if r.usa_datos_base %} <span class="badge" title="Sin historial suficiente: se usaron valores base">datos base</span>{% endif %}</td>
+            <td>{{ r.dias_cosecha }}</td><td>{{ r.rendimiento_m2 }}</td><td>{{ r.tasa_exportacion }}%</td><td>{{ r.factor_humedad }}</td>
+            <td>{{ r.tallos_esperados }}</td><td>${{ r.ingreso_esperado }}</td>
+            <td>{% if r.viable %}<span class="badge ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Viable</span>
+                {% else %}<span class="badge mal"><i class="ti ti-alert-triangle" aria-hidden="true"></i> No viable: {{ r.motivo_no_viable }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
     </div>
-</body>
-</html>
+    {% if recomendada %}
+    <p class="recomendacion"><i class="ti ti-bulb" aria-hidden="true"></i>
+        <span><strong>Recomendación: sembrar {{ recomendada.nombre }}.</strong> Es la alternativa viable con mayor ingreso esperado (${{ recomendada.ingreso_esperado }}, unos {{ recomendada.tallos_esperados }} tallos) y se cosecha en {{ recomendada.dias_cosecha }} días, dentro de los {{ dias }} disponibles.</span></p>
+    {% else %}
+    <p class="error"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Ninguna opción viable: ninguna variedad alcanza a cosecharse en {{ dias }} días. Amplía el plazo o negocia la fecha de entrega.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2><i class="ti ti-adjustments" aria-hidden="true"></i> Análisis de sensibilidad: ¿qué pasa si cambia la humedad?</h2>
+    <p>Misma parcela, precio y plazo; solo varía la humedad esperada. Cambia la humedad en el formulario para ver cómo se mueve la recomendación.</p>
+    <table class="table">
+        <thead><tr><th>Humedad</th><th>Variedad recomendada</th><th>Tallos esperados</th><th>Ingreso esperado</th></tr></thead>
+        <tbody>
+        {% for s in sensibilidad %}
+        <tr><td>{{ s.humedad }}%</td><td>{{ s.recomendada }}</td><td>{{ s.tallos }}</td><td>${{ s.ingreso }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}
