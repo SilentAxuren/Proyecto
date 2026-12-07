@@ -78,6 +78,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'erp_afasp.wsgi.application'
 
+from dotenv import load_dotenv
+load_dotenv()
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
@@ -89,6 +91,8 @@ DATABASES = {
         'NAME': os.environ.get('MONGODB_NAME'),
     }
 }
+
+
 
 DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
@@ -142,5 +146,5 @@ MAILERS = {
 # Conexión principal de MongoEngine utilizando tus variables de entorno seguras
 mongoengine.connect(
     db=os.environ.get('MONGODB_NAME', 'cluster0'),
-    host=os.environ.get('MONGO_URI')
+    host=os.environ.get('MONGODB_URI')
 )

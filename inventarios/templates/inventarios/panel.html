@@ -1,92 +1,464 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>ERP P.T.S - Inventarios</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP A.F.A.S.P. - Inventarios</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --afasp-bg: #F2F4EE;
+            --afasp-forest: #243E29;
+            --afasp-moss: #3D5E44;
+            --afasp-sage: #DDE6D5;
+            --afasp-sage-light: #EBF0E6;
+            --afasp-sand: #D8C7A8;
+            --afasp-text: #1F2D22;
+            --afasp-border: #CFD8C9;
+        }
+
+        body {
+            background-color: var(--afasp-bg);
+            color: var(--afasp-text);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+        }
+
+        .erp-wrapper { display: flex; min-height: 100vh; }
+
+        .erp-sidebar {
+            width: 250px;
+            background-color: var(--afasp-forest);
+            color: #F2F4EE;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand-box {
+            border-bottom: 1px solid rgba(242, 244, 238, 0.15);
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+            text-align: center;
+        }
+
+        .brand-logo-wrap {
+            background-color: #FAF8F5;
+            border-radius: 14px;
+            padding: 0.65rem 0.5rem;
+            margin-bottom: 0.65rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .brand-logo-wrap img {
+            width: 100%;
+            max-width: 195px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .brand-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #E2ECE0;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .nav-menu a {
+            display: block;
+            padding: 0.65rem 0.9rem;
+            color: #DCE6D9;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-menu a:hover { background-color: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+        .nav-menu a.active { background-color: var(--afasp-moss); color: #FFFFFF; font-weight: 600; }
+
+        .erp-main { flex-grow: 1; padding: 1.75rem 2.25rem; }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--afasp-border);
+        }
+
+        h2, h4 { color: var(--afasp-forest); font-weight: 700; }
+
+        /* Tarjetas KPI MIS */
+        .kpi-card {
+            border-radius: 14px;
+            padding: 1.1rem 1.25rem;
+            border: 1px solid var(--afasp-border);
+            height: 100%;
+            box-shadow: 0 3px 10px rgba(36, 62, 41, 0.05);
+        }
+        .kpi-sage { background-color: var(--afasp-sage); }
+        .kpi-moss { background-color: #C5D4BE; }
+        .kpi-sand { background-color: var(--afasp-sand); }
+        .kpi-title { font-size: 0.85rem; font-weight: 600; color: var(--afasp-forest); margin-bottom: 0.35rem; }
+        .kpi-value { font-size: 1.65rem; font-weight: 800; color: #162619; line-height: 1.1; }
+        .kpi-sub { font-size: 0.78rem; color: #36493A; margin-top: 0.35rem; }
+
+        .card-afasp {
+            background-color: #FFFFFF;
+            border: 1px solid var(--afasp-border);
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(36, 62, 41, 0.06);
+            overflow: hidden;
+        }
+
+        .card-header-afasp {
+            background-color: var(--afasp-sage);
+            color: var(--afasp-forest);
+            font-weight: 700;
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid var(--afasp-border);
+        }
+
+        .form-label { color: var(--afasp-forest); font-weight: 600; font-size: 0.85rem; }
+        .form-control, .form-select { border-color: var(--afasp-border); border-radius: 8px; }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--afasp-moss);
+            box-shadow: 0 0 0 0.2rem rgba(61, 94, 68, 0.2);
+        }
+
+        .btn-afasp {
+            background-color: var(--afasp-moss);
+            border-color: var(--afasp-moss);
+            color: #FFFFFF;
+            font-weight: 600;
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+        }
+        .btn-afasp:hover { background-color: var(--afasp-forest); border-color: var(--afasp-forest); color: #FFFFFF; }
+
+        .table-afasp {
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(36, 62, 41, 0.05);
+            border: 1px solid var(--afasp-border);
+        }
+        .table-afasp thead th {
+            background-color: var(--afasp-forest);
+            color: #F2F4EE;
+            font-weight: 600;
+            border: none;
+            padding: 0.75rem 1rem;
+        }
+        .table-afasp tbody td { padding: 0.7rem 1rem; vertical-align: middle; border-color: #E3EAE0; }
+        .table-afasp tbody tr:hover { background-color: var(--afasp-sage-light); }
+        .row-alerta { background-color: #F7EFE2 !important; }
+
+        .badge-optimo {
+            background-color: var(--afasp-sage);
+            color: var(--afasp-forest);
+            font-weight: 600;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+        .badge-bajo {
+            background-color: var(--afasp-sand);
+            color: #4E3918;
+            font-weight: 700;
+            padding: 0.35rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+    </style>
 </head>
-<body class="bg-light">
-<div class="container py-4">
-    <h2 class="mb-3">Módulo de Inventarios — Florícola P.T.S</h2>
+<body>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">
-                {{ message }}
+<div class="erp-wrapper">
+    <aside class="erp-sidebar">
+        <div class="brand-box">
+            <div class="brand-logo-wrap">
+                <img src="{% static 'inventarios/img/logo_afasp.png' %}" alt="A.F.A.S.P. by P.T.S">
             </div>
-        {% endfor %}
-    {% endif %}
-
-    <div class="card mb-4">
-        <div class="card-header fw-bold">Registrar Movimiento TPS (Entrada / Salida / Merma)</div>
-        <div class="card-body">
-            <form method="POST" action="{% url 'procesar_movimiento' %}" class="row g-3">
-                {% csrf_token %}
-                <div class="col-md-3">
-                    <label class="form-label">Insumo</label>
-                    <select name="insumo_id" class="form-select" required>
-                        {% for ins in insumos %}
-                            <option value="{{ ins.id }}">{{ ins.nombre }} ({{ ins.stock_actual }} {{ ins.unidad_medida }})</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Tipo</label>
-                    <select name="tipo_movimiento" class="form-select">
-                        <option value="ENTRADA">Entrada Compra</option>
-                        <option value="SALIDA_PRODUCCION">Consumo Producción</option>
-                        <option value="ASIGNACION_RRHH">Asignación RRHH</option>
-                        <option value="MERMA">Merma / Pérdida</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">Cantidad</label>
-                    <input type="number" step="0.01" name="cantidad" class="form-control" required>
-                </div>
-                <div class="col-md-2">
-                    <label class="form-label">ID Origen</label>
-                    <input type="text" name="id_origen" class="form-control" placeholder="Ej: RIEGO-01" required>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Observación / Justificación</label>
-                    <input type="text" name="observacion" class="form-control" placeholder="Obligatorio en mermas">
-                </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-primary">Ejecutar Transacción</button>
-                </div>
-            </form>
+            <span class="brand-badge">PROYECTO FINAL PUCE</span>
         </div>
-    </div>
 
-    <h4>Stock Actual de Insumos</h4>
-    <table class="table table-bordered bg-white mb-4">
-        <thead class="table-dark">
-            <tr><th>Código</th><th>Insumo</th><th>Stock Actual</th><th>Mínimo</th><th>Unidad</th></tr>
-        </thead>
-        <tbody>
-            {% for ins in insumos %}
-            <tr class="{% if ins.stock_actual <= ins.stock_minimo %}table-warning{% endif %}">
-                <td>{{ ins.codigo }}</td><td>{{ ins.nombre }}</td><td>{{ ins.stock_actual }}</td><td>{{ ins.stock_minimo }}</td><td>{{ ins.unidad_medida }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="5">No hay insumos registrados aún.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <ul class="nav-menu">
+            <li><a href="/">Panel Principal</a></li>
+            <li><a href="/produccion/mis/">Producción</a></li>
+            <li><a href="/inventarios/" class="active">Inventarios</a></li>
+            <li><a href="/recursos-humanos/registrar/">Recursos Humanos</a></li>
+        </ul>
 
-    <h4>Trazabilidad de Movimientos TPS</h4>
-    <table class="table table-striped bg-white">
-        <thead>
-            <tr><th>Fecha</th><th>Tipo</th><th>Insumo</th><th>Cantidad</th><th>ID Transacción Origen</th><th>Observación</th></tr>
-        </thead>
-        <tbody>
-            {% for mov in movimientos %}
-            <tr>
-                <td>{{ mov.fecha|date:"d/m/Y H:i" }}</td><td>{{ mov.tipo_movimiento }}</td><td>{{ mov.insumo.nombre }}</td><td>{{ mov.cantidad }}</td><td><strong>{{ mov.id_transaccion_origen }}</strong></td><td>{{ mov.observacion }}</td>
-            </tr>
+        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25" style="font-size: 0.75rem; color: #B8C9B4;">
+            Integrantes: J. Basantes, A. Illanes, M. Garnica
+        </div>
+    </aside>
+
+    <main class="erp-main">
+        <div class="topbar">
+            <div style="font-size: 0.9rem; color: #5A6B5D;">
+                Dashboard / <strong style="color: var(--afasp-forest);">Módulo de Inventarios (TPS + MIS)</strong>
+            </div>
+            <span class="badge-optimo">Florícola P.T.S · MongoDB Atlas</span>
+        </div>
+
+        <h2 class="mb-3">Panel Gerencial y Control de Inventarios</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} rounded-3">
+                    {{ message }}
+                </div>
             {% endfor %}
-        </tbody>
-    </table>
+        {% endif %}
+
+        <!-- Indicadores Gerenciales (MIS) -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="kpi-card kpi-sage">
+                    <div class="kpi-title">Valorización Total Bodega</div>
+                    <div class="kpi-value">${{ kpi.valor_inventario }}</div>
+                    <div class="kpi-sub">{{ kpi.total_insumos }} insumos registrados</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card kpi-sand">
+                    <div class="kpi-title">Índice de Stock Crítico (MIS)</div>
+                    <div class="kpi-value">{{ kpi.porcentaje_critico }}%</div>
+                    <div class="kpi-sub">{{ kpi.insumos_criticos }} insumos bajo el mínimo</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card kpi-moss">
+                    <div class="kpi-title">Tasa de Merma Operativa</div>
+                    <div class="kpi-value">{{ kpi.tasa_merma }}%</div>
+                    <div class="kpi-sub">Sobre total de movimientos TPS</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="kpi-card kpi-sage">
+                    <div class="kpi-title">Producto Terminado</div>
+                    <div class="kpi-value">{{ kpi.total_tallos }}</div>
+                    <div class="kpi-sub">Tallos listos para exportación</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario 1: Alta de Nuevo Insumo -->
+        <div class="card-afasp mb-4">
+            <div class="card-header-afasp">1. Registrar Nuevo Insumo en Catálogo Maestro</div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'crear_insumo' %}" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-2">
+                        <label class="form-label">Código</label>
+                        <input type="text" name="codigo" class="form-control" placeholder="INS-001" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Nombre del Insumo</label>
+                        <input type="text" name="nombre" class="form-control" placeholder="Fertilizante NPK" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Categoría</label>
+                        <input type="text" name="categoria_nombre" list="lista-categorias" class="form-control" placeholder="Fertilizantes" required>
+                        <datalist id="lista-categorias">
+                            {% for cat in categorias %}
+                                <option value="{{ cat.nombre }}">
+                            {% endfor %}
+                        </datalist>
+                        </div>
+                        <div class="col-md-2">
+    <label class="form-label">Unidad</label>
+    <select name="unidad_medida" class="form-select" required>
+        <option value="tallos">tallos</option>
+        <option value="unidades">unid.</option>
+        <option value="kg">kg</option>
+        <option value="litros">litros</option>
+        <option value="ramos">ramos</option>
+    </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">Inicial</label>
+                        <input type="number" step="0.01" name="stock_actual" class="form-control" value="0" required>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">Mínimo</label>
+                        <input type="number" step="0.01" name="stock_minimo" class="form-control" value="10" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Costo Unit. ($)</label>
+                        <input type="number" step="0.01" name="costo_unitario" class="form-control" value="0.00" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-afasp">Guardar Insumo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Formulario 2: Movimientos TPS -->
+        <div class="card-afasp mb-4">
+            <div class="card-header-afasp">2. Registrar Movimiento TPS (Entrada / Salida / Merma)</div>
+            <div class="card-body p-4">
+                <form method="POST" action="{% url 'procesar_movimiento' %}" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-3">
+                        <label class="form-label">Insumo</label>
+                        <select name="insumo_id" class="form-select" required>
+                            {% for ins in insumos %}
+                                <option value="{{ ins.id }}">{{ ins.codigo }} - {{ ins.nombre }} ({{ ins.stock_actual }} {{ ins.unidad_medida }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Tipo</label>
+                        <select name="tipo_movimiento" class="form-select">
+                            <option value="ENTRADA">Entrada Compra</option>
+                            <option value="SALIDA_PRODUCCION">Consumo Producción</option>
+                            <option value="ASIGNACION_RRHH">Asignación RRHH</option>
+                            <option value="MERMA">Merma / Pérdida</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Cantidad</label>
+                        <input type="number" step="0.01" name="cantidad" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">ID Origen</label>
+                        <input type="text" name="id_origen" class="form-control" placeholder="Ej: RIEGO-01" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Observación / Justificación</label>
+                        <input type="text" name="observacion" class="form-control" placeholder="Obligatorio en mermas">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-afasp">Ejecutar Transacción</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabla de Stock -->
+        <h4 class="mb-3">Stock Actual de Insumos</h4>
+        <div class="table-responsive mb-4">
+            <table class="table table-afasp mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Insumo</th>
+                        <th>Categoría</th>
+                        <th>Stock Actual</th>
+                        <th>Mínimo</th>
+                        <th>Costo Unit.</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ins in insumos %}
+                    <tr class="{% if ins.stock_actual <= ins.stock_minimo %}row-alerta{% endif %}">
+                        <td><strong>{{ ins.codigo }}</strong></td>
+                        <td>{{ ins.nombre }}</td>
+                        <td>{{ ins.categoria.nombre }}</td>
+                        <td>{{ ins.stock_actual }} {{ ins.unidad_medida }}</td>
+                        <td>{{ ins.stock_minimo }} {{ ins.unidad_medida }}</td>
+                        <td>${{ ins.costo_unitario }}</td>
+                        <td>
+                            {% if ins.stock_actual <= ins.stock_minimo %}
+                                <span class="badge-bajo">Stock Bajo / Reponer</span>
+                            {% else %}
+                                <span class="badge-optimo">Stock Óptimo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">No hay insumos registrados aún. Usa el formulario superior para agregar el primero.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tabla de Lotes Producto Terminado -->
+        <h4 class="mb-3">Inventario de Producto Terminado (Cosecha)</h4>
+        <div class="table-responsive mb-4">
+            <table class="table table-afasp mb-0">
+                <thead>
+                    <tr>
+                        <th>Código Lote</th>
+                        <th>Variedad de Flor</th>
+                        <th>Cantidad Tallos</th>
+                        <th>Calidad</th>
+                        <th>Parcela Origen</th>
+                        <th>Fecha Ingreso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lote in lotes %}
+                    <tr>
+                        <td><strong>{{ lote.codigo_lote }}</strong></td>
+                        <td>{{ lote.variedad_flor }}</td>
+                        <td>{{ lote.cantidad_tallos }}</td>
+                        <td><span class="badge-optimo">{{ lote.calidad }}</span></td>
+                        <td>{{ lote.parcela_origen_id }}</td>
+                        <td>{{ lote.fecha_ingreso|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Aún no ingresan lotes cosechados desde Producción.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tabla de Trazabilidad -->
+        <h4 class="mb-3">Trazabilidad de Movimientos TPS</h4>
+        <div class="table-responsive">
+            <table class="table table-afasp mb-0">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Insumo</th>
+                        <th>Cantidad</th>
+                        <th>ID Transacción Origen</th>
+                        <th>Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mov in movimientos %}
+                    <tr>
+                        <td>{{ mov.fecha|date:"d/m/Y H:i" }}</td>
+                        <td>{{ mov.tipo_movimiento }}</td>
+                        <td>{{ mov.insumo.nombre }}</td>
+                        <td>{{ mov.cantidad }}</td>
+                        <td><strong>{{ mov.id_transaccion_origen }}</strong></td>
+                        <td>{{ mov.observacion }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center text-muted py-3">Aún no se registran movimientos TPS.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
 </div>
+
 </body>
 </html>
