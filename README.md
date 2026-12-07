@@ -87,7 +87,7 @@ Se entregan **tres módulos funcionando e integrados** sobre una misma base de d
 | Módulo | Responsable | Operaciones propias (TPS) | MIS | DSS |
 |---|---|---|---|---|
 | Producción | Madeleyne Garnica | Siembra, riego, cosecha, control de calidad | % calidad exportación y rendimiento por parcela | Qué variedad sembrar en una parcela |
-| Inventarios | Andrés Illanes | Entradas/salidas de insumos, mermas, recepción de lotes | Indicadores de stock y mermas | Reposición de insumos |
+| Inventarios | Andrés Illanes | Entradas/salidas de insumos, mermas, recepción de lotes | Indicadores de stock y mermas | — (el DSS del ERP está en Producción) |
 | Recursos Humanos | Jessica Basantes | Asignación a parcelas, jornadas | Horas trabajadas y asignaciones | Redistribución de personal |
 
 **Flujo integrado que se demuestra:** *Siembra (consume insumo en Inventarios) → Riego → Cosecha → Control de calidad → Lote de producto terminado en Inventarios → MIS y DSS de Producción*. RRHH se enlaza con Producción por la parcela (`AsignacionParcela.parcela`).
@@ -244,7 +244,7 @@ Barra lateral común a los tres módulos, submenú propio de Producción, mensaj
 | Integrante | Rol | Tareas asignadas | Aporte realizado | Evidencia |
 |---|---|---|---|---|
 | Madeleyne Garnica | Módulo de Producción | Modelos, TPS de siembra/riego/cosecha/calidad, integración con Inventarios, MIS, DSS, BPMN, pruebas | Todo el módulo `produccion/` y esta documentación | [`produccion/`](https://github.com/SilentAxuren/Proyecto/commits/main/produccion) |
-| Andrés Illanes | Módulo de Inventarios | Insumos, stock, movimientos, recepción de lotes, MIS y DSS de reposición | Módulo `inventarios/` | [`inventarios/`](https://github.com/SilentAxuren/Proyecto/commits/main/inventarios) |
+| Andrés Illanes | Módulo de Inventarios | Insumos, stock, movimientos, recepción de lotes, MIS de stock y mermas | Módulo `inventarios/` | [`inventarios/`](https://github.com/SilentAxuren/Proyecto/commits/main/inventarios) |
 | Jessica Basantes | Módulo de Recursos Humanos | Empleados, asignaciones, jornadas, layout global, MIS y DSS de personal | Módulo `recursos_humanos/` | [`recursos_humanos/`](https://github.com/SilentAxuren/Proyecto/commits/main/recursos_humanos) |
 
 **Cómo se revisó e integró el trabajo.** Cada integrante trabajó en su rama (`feature/andres-inventarios`, `feature/made-produccion`, `feature/jess-rrhh`) y la integró a `main` mediante Pull Request revisado por otro compañero. Antes de iniciar cada bloque se hizo `git pull origin main`. Los puntos de integración (`inventarios/services.py` y la llave `parcela`) se acordaron entre módulos y se probaron ejecutando el caso válido y la excepción de la sección 7.
