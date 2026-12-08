@@ -1,48 +1,31 @@
 # A.F.A.S.P.
 ## Sistema ERP / DSS para Floricultura 🌸
 
-
-**A.F.A.S.P.** es un sistema integral de gestión agrícola y empresarial diseñado para optimizar los procesos operativos, predictivos y administrativos de la florícola **P.S.T.** 
-
  <img width="1024" height="572" alt="6a0d69d1-74c8-4f78-b06b-23a03b5d1262 (1)" src="https://github.com/user-attachments/assets/e5375f9f-29dc-49e2-b2a1-f33caff49428" />
 Imagen Prototipo
 
+---
 
-## 🎯 Problemática y Enfoque
-
-En el sector florícola, el éxito de los cultivos depende directamente del aprovechamiento de las mejores temporadas de siembra, un control preciso de la humedad de las parcelas y una gestión rigurosa de los tiempos de riego.
-
-**A.F.A.S.P.** aborda esta necesidad mediante un **análisis predictivo** de tiempos de siembra, desarrollo y cosecha, integrando datos históricos con parámetros en tiempo real para maximizar la productividad y minimizar pérdidas.
+## 1. Alcance
 
 ---
 
-## 🏛️ Clasificación del Sistema
+## Problemática y Enfoque
 
-El sistema **A.F.A.S.P.** integra múltiples niveles dentro de la arquitectura de información empresarial:
+En la florícola P.T.S., las actividades de siembra, riego, cosecha, control de existencias y asignación de personal se manejaban de forma aislada. Esta falta de conexión provocaba decisiones de siembra sin respaldo histórico, cortes de flor que no cumplían con los estándares de exportación y desajustes constantes entre el inventario registrado y lo que realmente ocurría en los invernaderos.
 
-* **ERP (Enterprise Resource Planning):** Unifica en una sola base de datos centralizada la información de producción agrícola, gestión de personal y administración de inventarios e insumos.
-* **TPS (Transaction Processing System):** Captura, procesa y registra en tiempo real las operaciones diarias y rutinas operativas del personal de campo.
-* **MIS (Management Information System):** Convierte los datos transaccionales en reportes periódicos, bitácoras e historiales orientados a la supervisión diaria y la auditoría.
-* **DSS (Decision Support System):** Utiliza tendencias históricas, estacionalidad y preferencias del mercado para fundamentar las decisiones estratégicas de la alta gerencia.
+Para resolver esto, **A.F.A.S.P.** unifica la operación en una arquitectura empresarial que abarca desde el registro diario hasta la estrategia gerencial. Funciona como un **TPS** al capturar las rutinas de campo en tiempo real, como un **MIS** al transformar esas transacciones en indicadores de supervisión, y como un **DSS** al utilizar el historial productivo para recomendar qué variedades conviene sembrar según la temporada y las condiciones del cultivo.
 
----
+Al ser un **ERP**, los tres módulos principales comparten una única base de datos (`cluster0`) y se alimentan mutuamente sin necesidad de reingresar información. Cuando se aprueba una cosecha en Producción, el lote aparece automáticamente en Inventarios; cuando se registra una siembra, se descuentan los insumos correspondientes; y Recursos Humanos asigna al personal directamente sobre las mismas parcelas productivas.
 
-## 🏢 Áreas de Negocio Atendidas
+El alcance de esta entrega comprende tres módulos operativos e integrados sobre MongoDB (`cluster0`). El módulo de **Producción** cubre el ciclo de cultivo desde la siembra hasta el corte y la evaluación de calidad, además de concentrar los indicadores gerenciales del módulo y el simulador de apoyo a decisiones sobre variedad a sembrar. El módulo de **Inventarios** administra entradas y salidas de insumos, mermas y lotes de producto terminado, junto con sus indicadores de existencias y pérdidas. El módulo de **Recursos Humanos** gestiona la asignación del personal a parcelas, las jornadas laborales y las métricas e indicaciones de redistribución de trabajadores.
 
-### 🌾 1. Producción y Trazabilidad
-* Seguimiento integral del ciclo de cultivo (desde la siembra hasta el corte y empaque).
-* Control de humedad, tiempos de riego y factores ambientales por etapa de crecimiento.
-* Clasificación y validación de estándares de calidad (longitud del tallo, color, forma).
+* **Producción:** Aloja el módulo DSS del ERP.
+* **Inventarios:** Sus indicadores MIS se centran en el monitoreo de stock y el control de pérdidas.
+* **Recursos Humanos:** Usa herramientas DSS para redistribuir al personal según los picos de demanda.
 
-### 📦 2. Control de Inventarios
-* Gestión de insumos agrícolas (semillas, fertilizantes, herramientas).
-* Control de existencias de producto terminado listo para comercialización.
-* Prevención de desabastecimiento y control de mermas.
+El flujo principal que conecta al sistema sigue esta secuencia: la **siembra** consume insumos en Inventarios, pasa por el seguimiento de **riego** y **cosecha**, atraviesa el **control de calidad** y, si es aprobada, ingresa como **lote de producto terminado** en Inventarios para finalmente alimentar los reportes MIS y las recomendaciones del DSS. Los datos compartidos entre módulos se articulan mediante `Parcela.id` para ubicar personal y lotes de origen, `PROD-COS-<id_ciclo>` como enlace entre cosecha y lote terminado, y `PROD-SIEMBRA-<código>` como vínculo entre siembra y movimiento de inventario.
 
-### 👥 3. Recursos Humanos
-* Asignación de responsabilidades por lote, parcela o invernadero (riego, siembra, supervisión).
-* Registro de bitácoras de actividades operativas.
-* Optimización y distribución del personal según picos de demanda estacional.
 
 ---
 
@@ -76,23 +59,8 @@ Este proyecto fue desarrollado con fines académicos para la **Pontificia Univer
 
 ---
 
-# 📘 Entrega final del proyecto ERP (Fundamentos de Sistemas de Información)
 
-**Repositorio:** https://github.com/SilentAxuren/Proyecto · **Empresa:** P.T.S. (Floricultura) · **Stack:** Django + MongoDB Atlas
-
-## 1. Alcance
-
-Se entregan **tres módulos funcionando e integrados** sobre una misma base de datos MongoDB (`cluster0`):
-
-| Módulo | Responsable | Operaciones propias (TPS) | MIS | DSS |
-|---|---|---|---|---|
-| Producción | Madeleyne Garnica | Siembra, riego, cosecha, control de calidad | % calidad exportación y rendimiento por parcela | Qué variedad sembrar en una parcela |
-| Inventarios | Andrés Illanes | Entradas/salidas de insumos, mermas, recepción de lotes | Indicadores de stock y mermas | — (el DSS del ERP está en Producción) |
-| Recursos Humanos | Jessica Basantes | Asignación a parcelas, jornadas | Horas trabajadas y asignaciones | Redistribución de personal |
-
-**Flujo integrado que se demuestra:** *Siembra (consume insumo en Inventarios) → Riego → Cosecha → Control de calidad → Lote de producto terminado en Inventarios → MIS y DSS de Producción*. RRHH se enlaza con Producción por la parcela (`AsignacionParcela.parcela`).
-
-## 2. Análisis del sistema de información
+## Empresa
 
 **Problema.** En la florícola P.T.S. la siembra, el riego, la cosecha, las existencias y el personal se llevaban por separado. Eso causa decisiones de siembra sin datos históricos, flores que se cosechan sin saber si cumplirán el estándar de exportación y existencias de insumos y producto que no coinciden con lo que ocurre en campo.
 
@@ -155,7 +123,8 @@ Aplicación Django `produccion` (modelos en `produccion/models.py`, reglas puras
 * **Criterio:** `ingreso esperado = tallos esperados × % exportación × precio por tallo`, con `tallos esperados = rendimiento × área × factor de humedad` (sin penalización a ±10 puntos de la humedad óptima de la variedad; −1,5 % por punto fuera de ese rango).
 * **Qué cambia al variar un supuesto:** al modificar la humedad, el precio o los días disponibles cambia la recomendación (incluso a *"Ninguna opción viable"*). Además se muestra una tabla de sensibilidad con la recomendación para humedades de 40 % a 90 %.
 
-### Diagrama BPMN
+### Diagramas BPMN
+**Producción:**
 ![BPMN Producción](produccion/docs/bpmn_produccion.png)
 
 Responsables (carriles): operario de campo, supervisor de calidad y sistema ERP/Inventarios. Decisiones: *¿stock suficiente?* y *¿cumple estándar de exportación?*. **Rutas de excepción:** siembra rechazada por falta de stock y lote descartado por calidad. Fuente vectorial: `produccion/docs/bpmn_produccion.svg`.
