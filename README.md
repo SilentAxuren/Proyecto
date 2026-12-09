@@ -15,9 +15,13 @@
 
 En la florícola P.T.S., las actividades de siembra, riego, cosecha, control de existencias y asignación de personal se manejaban de forma aislada. Esta falta de conexión provocaba decisiones de siembra sin respaldo histórico, cortes de flor que no cumplían con los estándares de exportación y desajustes constantes entre el inventario registrado y lo que realmente ocurría en los invernaderos.
 
+## Propuesta
+
 Para resolver esto, **A.F.A.S.P.** unifica la operación en una arquitectura empresarial que abarca desde el registro diario hasta la estrategia gerencial. Funciona como un **TPS** al capturar las rutinas de campo en tiempo real, como un **MIS** al transformar esas transacciones en indicadores de supervisión, y como un **DSS** al utilizar el historial productivo para recomendar qué variedades conviene sembrar según la temporada y las condiciones del cultivo.
 
 Al ser un **ERP**, los tres módulos principales comparten una única base de datos (`cluster0`) y se alimentan mutuamente sin necesidad de reingresar información. Cuando se aprueba una cosecha en Producción, el lote aparece automáticamente en Inventarios; cuando se registra una siembra, se descuentan los insumos correspondientes; y Recursos Humanos asigna al personal directamente sobre las mismas parcelas productivas.
+
+## Modulos
 
 El alcance de esta entrega comprende tres módulos operativos e integrados sobre MongoDB (`cluster0`). El módulo de **Producción** cubre el ciclo de cultivo desde la siembra hasta el corte y la evaluación de calidad, además de concentrar los indicadores gerenciales del módulo y el simulador de apoyo a decisiones sobre variedad a sembrar. El módulo de **Inventarios** administra entradas y salidas de insumos, mermas y lotes de producto terminado, junto con sus indicadores de existencias y pérdidas. El módulo de **Recursos Humanos** gestiona la asignación del personal a parcelas, las jornadas laborales y las métricas e indicaciones de redistribución de trabajadores.
 
@@ -38,32 +42,8 @@ El flujo principal que conecta al sistema sigue esta secuencia: la **siembra** c
 - **Inteligencia de Negocio (BI):** Análisis de demanda y tendencias del mercado por temporada.
 - **Bitácoras e Históricos:** Reportes completos de ciclo productivo para control interno y auditorías.
 
----
-
-## 🛠️ Estructura del Proyecto
-
-```plaintext
-.
-├── docs/                 # Documentación técnica y académica
-├── src/                  # Código fuente del sistema
-│   ├── modules/          # Producción, Inventario, RRHH
-│   └── analytics/        # Módulo de predicción y DSS
-├── README.md             # Información principal del repositorio
-└── LICENSE               # Licencia del proyecto
-```
-
----
-
-## 📄 Licencia
-
-Este proyecto fue desarrollado con fines académicos para la **Pontificia Universidad Católica del Ecuador**.
-
----
-
 
 ## Empresa
-
-**Problema.** En la florícola P.T.S. la siembra, el riego, la cosecha, las existencias y el personal se llevaban por separado. Eso causa decisiones de siembra sin datos históricos, flores que se cosechan sin saber si cumplirán el estándar de exportación y existencias de insumos y producto que no coinciden con lo que ocurre en campo.
 
 **Usuarios y necesidades de información.**
 
@@ -89,42 +69,9 @@ Dato seguido: **los tallos cosechados de un ciclo** (ejemplo de prueba: 1 000 ta
 
 **Cómo se mediría el impacto en la empresa.** Indicador: *% de tallos descartados después de la cosecha* (y *ingreso por m²*). Datos necesarios: tallos cosechados vs. tallos aprobados por mes antes y después de usar el ERP, precio real de venta por tallo, costo de insumos por m² y horas de personal por parcela. Una baja sostenida del descarte y un aumento del ingreso por m² indicarían que la integración mejora las decisiones.
 
-## 3. Módulo de Producción
+---
 
-Aplicación Django `produccion` (modelos en `produccion/models.py`, reglas puras en `produccion/logic.py`).
-
-### Modelos
-| Modelo | Campos principales |
-|---|---|
-| `Parcela` | nombre, ubicación, `tamano_m2` |
-| `VariedadFlor` | `nombre_flor`, `tiempo_estimado_cosecha_dias`, `humedad_optima` |
-| `CicloCultivo` | parcela, variedad, fecha_siembra, humedad_promedio, estado, `id_transaccion_siembra`, `cantidad_tallos_cosechados`, `id_transaccion_cosecha` |
-| `RegistroRiego` | ciclo, fecha, litros, humedad_medida |
-| `ControlCalidad` | ciclo, longitud_cm, color, forma, aprobado_exportacion, motivo_rechazo, fecha |
-
-### Operaciones (TPS) y reglas de negocio
-| Pantalla | Ruta | Regla / efecto |
-|---|---|---|
-| Registrar siembra | `/produccion/siembra/` | Opcionalmente consume un insumo: Inventarios valida existencia y **stock suficiente**; si rechaza, no se crea el ciclo. Guarda `id_transaccion_siembra`, que queda como `id_transaccion_origen` del movimiento en Inventarios. |
-| Registrar riego | `/produccion/ciclos/<id>/riego/` | Litros > 0 y humedad 0–100 %; actualiza la humedad del ciclo. Solo ciclos en crecimiento. |
-| Registrar cosecha | `/produccion/ciclos/<id>/cosecha/` | Tallos ≥ 1; fecha no anterior a la siembra; no se puede cosechar dos veces. Genera `PROD-COS-<id>`. |
-| Control de calidad | `/produccion/ciclos/<id>/calidad/` | Estándar: longitud ≥ 60 cm, color sin decoloración/manchas, tallo no deforme. **Aprobado →** `LoteProductoTerminado` en Inventarios. **Rechazado →** ruta de excepción: lote descartado, motivo guardado, sin ingreso a Inventarios. |
-| Detalle del ciclo | `/produccion/ciclos/<id>/` | Muestra la trazabilidad: ID de origen y el lote creado en Inventarios. |
-
-### MIS — dos indicadores (`/produccion/mis/`, filtro por mes)
-| Indicador | Fórmula | Período | Pregunta de gestión |
-|---|---|---|---|
-| % de flores de calidad exportación | `(lotes aprobados ÷ lotes evaluados) × 100` | Mensual | ¿Qué porcentaje de los lotes cosechados cumple el estándar de exportación? |
-| Rendimiento por parcela | `tallos aprobados ÷ área de la parcela (m²)` | Mensual | ¿Cuántos tallos de calidad produce cada m² y qué parcela rinde más? |
-
-### DSS — decisión de siembra (`/produccion/dss/`)
-* **Decisión:** qué variedad de flor sembrar en una parcela.
-* **Restricción:** la variedad debe cosecharse dentro de los *días disponibles* hasta la entrega.
-* **Alternativas:** todas las variedades registradas (mínimo 2), con rendimiento (tallos/m²) y % de exportación **calculados de los lotes y controles de calidad del ERP** (si una variedad no tiene historial se usan valores base y se marca como "datos base").
-* **Criterio:** `ingreso esperado = tallos esperados × % exportación × precio por tallo`, con `tallos esperados = rendimiento × área × factor de humedad` (sin penalización a ±10 puntos de la humedad óptima de la variedad; −1,5 % por punto fuera de ese rango).
-* **Qué cambia al variar un supuesto:** al modificar la humedad, el precio o los días disponibles cambia la recomendación (incluso a *"Ninguna opción viable"*). Además se muestra una tabla de sensibilidad con la recomendación para humedades de 40 % a 90 %.
-
-### Diagramas BPMN
+### 3. Diagramas BPMN
 **Producción:**
 ![BPMN Producción](produccion/docs/bpmn_produccion.png)
 
@@ -160,22 +107,6 @@ Pool: *Gestión de Recursos Humanos*, con el carril **RRHH** como responsable de
 
 El resultado de este flujo es la entrada del DSS de RRHH (`/recursos-humanos/redistribucion/`), que separa al personal en *disponible* y *asignado* para apoyar la redistribución de trabajadores según los picos de demanda de las parcelas.
 
-## 4. Modelo de datos
-
-```mermaid
-erDiagram
-    Parcela ||--o{ CicloCultivo : "tiene"
-    VariedadFlor ||--o{ CicloCultivo : "se siembra como"
-    CicloCultivo ||--o{ RegistroRiego : "recibe"
-    CicloCultivo ||--o{ ControlCalidad : "se evalúa en"
-    Parcela ||--o{ AsignacionParcela : "recibe personal"
-    Empleado ||--o{ AsignacionParcela : "trabaja en"
-    Empleado ||--o{ RegistroJornada : "registra"
-    CicloCultivo ||--o| LoteProductoTerminado : "id_transaccion_cosecha = codigo_lote"
-    CicloCultivo ||--o{ MovimientoInventario : "id_transaccion_siembra = id_transaccion_origen"
-    Insumo ||--o{ MovimientoInventario : "se mueve en"
-```
-
 **Identificadores y llaves compartidas entre módulos**
 
 | Llave | Origen | Destino | Uso |
@@ -186,11 +117,27 @@ erDiagram
 
 Colecciones MongoDB (base `cluster0`): `produccion_parcela`, `produccion_variedadflor`, `produccion_ciclocultivo`, `produccion_registroriego`, `produccion_controlcalidad` (Producción, vía Django) y `categoria_insumo`, `insumo`, `lote_producto_terminado`, `movimiento_inventario` (Inventarios).
 
-## 5. Persistencia
+## Persistencia
 
 Todo el flujo se guarda y consulta en **MongoDB Atlas**: Django usa `django-mongodb-backend` (Producción y RRHH) y Inventarios usa `mongoengine`; ambos apuntan a la misma base definida en `.env`.
 
-## 6. Instrucciones de ejecución
+---
+
+## 4. Instrucciones de ejecución
+
+### Funcionamiento general del sistema
+
+A.F.A.S.P. es una sola aplicación Django con tres módulos que comparten la misma base de datos en MongoDB Atlas y una barra lateral común para moverse entre ellos. Al abrir el sistema se entra al panel de Producción, y desde ahí se puede ir a cualquier módulo:
+
+| Módulo | Ruta de entrada | Qué se hace (TPS) | Qué se consulta (MIS / DSS) |
+|---|---|---|---|
+| **Producción** | `/produccion/` | Registrar siembra, riego, cosecha y control de calidad de cada ciclo de cultivo | % de calidad de exportación y rendimiento por parcela (`/produccion/mis/`); simulador de qué variedad sembrar (`/produccion/dss/`) |
+| **Inventarios** | `/inventarios/` | Crear insumos y registrar entradas por compra, salidas a Producción / RRHH y mermas con justificación | Stock actual frente al mínimo con alerta de stock crítico, valorización del inventario, mermas y lotes de producto terminado recibidos de Producción |
+| **Recursos Humanos** | `/recursos-humanos/` | Registrar empleados y cargos, asignar personal a parcelas y registrar jornadas por actividad | Panel de indicadores de personal (`/recursos-humanos/kpi/`) y redistribución de trabajadores disponibles / asignados (`/recursos-humanos/redistribucion/`) |
+
+**Cómo se conectan:** una siembra en Producción descuenta el insumo en Inventarios (si no hay stock, la siembra se rechaza); una cosecha aprobada en el control de calidad crea automáticamente el lote de producto terminado en Inventarios; y RRHH asigna a los trabajadores sobre las mismas parcelas que usa Producción, registrando sus horas por tipo de labor (siembra, riego o cosecha). Así, un mismo registro sirve para la operación diaria (TPS), los indicadores de supervisión (MIS) y las recomendaciones (DSS) de los tres módulos.
+
+### Pasos para ejecutar
 
 Requisitos: Python 3.12+ y acceso a un cluster de MongoDB Atlas (en *Network Access* debe estar permitida tu IP).
 
@@ -214,7 +161,7 @@ python manage.py cargar_datos_prueba
 python manage.py runserver
 ```
 
-Abrir http://127.0.0.1:8000/produccion/ . Pruebas automáticas de las reglas: `python manage.py test produccion`.
+Abrir http://127.0.0.1:8000/ (redirige al panel de Producción). Los otros módulos están en http://127.0.0.1:8000/inventarios/ y http://127.0.0.1:8000/recursos-humanos/, o desde la barra lateral. Pruebas automáticas de las reglas: `python manage.py test produccion`.
 
 > `ModuleNotFoundError: No module named 'django_mongodb_backend'` significa que el entorno virtual no tiene las dependencias: ejecutar `pip install -r requirements.txt` con el entorno activado. Las colecciones de Producción y RRHH no existen hasta ejecutar `python manage.py migrate`.
 
@@ -235,16 +182,28 @@ El comando `cargar_datos_prueba` crea: parcelas *Invernadero Norte* (500 m²) y 
 ### Demostración del DSS
 En `/produccion/dss/` elegir *Invernadero Norte*, humedad 75 %, precio 0.35, 100 días: se recomienda una variedad. Bajar la humedad a 40 %, o los días a 80, cambia la recomendación (con 60 días: *Ninguna opción viable*).
 
-## 8. Interfaz y usabilidad
+## Interfaz y usabilidad
 
 Barra lateral común a los tres módulos, submenú propio de Producción, mensajes de confirmación y error en cada operación, formularios con validación por campo, iconos junto al texto (no solo color) y enlace "Saltar al contenido".
 
-## 9. Registro del equipo
 
-| Integrante | Rol | Tareas asignadas | Aporte realizado | Evidencia |
-|---|---|---|---|---|
-| Madeleyne Garnica | Módulo de Producción | Modelos, TPS de siembra/riego/cosecha/calidad, integración con Inventarios, MIS, DSS, BPMN, pruebas | Todo el módulo `produccion/` y esta documentación | [`produccion/`](https://github.com/SilentAxuren/Proyecto/commits/main/produccion) |
-| Andrés Illanes | Módulo de Inventarios | Insumos, stock, movimientos, recepción de lotes, MIS de stock y mermas | Módulo `inventarios/` | [`inventarios/`](https://github.com/SilentAxuren/Proyecto/commits/main/inventarios) |
-| Jessica Basantes | Módulo de Recursos Humanos | Empleados, asignaciones, jornadas, layout global, MIS y DSS de personal | Módulo `recursos_humanos/` | [`recursos_humanos/`](https://github.com/SilentAxuren/Proyecto/commits/main/recursos_humanos) |
+---
+## 🛠️ Estructura del Proyecto
 
-**Cómo se revisó e integró el trabajo.** Cada integrante trabajó en su rama (`feature/andres-inventarios`, `feature/made-produccion`, `feature/jess-rrhh`) y la integró a `main` mediante Pull Request revisado por otro compañero. Antes de iniciar cada bloque se hizo `git pull origin main`. Los puntos de integración (`inventarios/services.py` y la llave `parcela`) se acordaron entre módulos y se probaron ejecutando el caso válido y la excepción de la sección 7.
+```plaintext
+.
+├── docs/                 # Documentación técnica y académica
+├── src/                  # Código fuente del sistema
+│   ├── modules/          # Producción, Inventario, RRHH
+│   └── analytics/        # Módulo de predicción y DSS
+├── README.md             # Información principal del repositorio
+└── LICENSE               # Licencia del proyecto
+```
+
+---
+
+## 📄 Licencia
+
+Este proyecto fue desarrollado con fines académicos para la **Pontificia Universidad Católica del Ecuador**.
+
+---
