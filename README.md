@@ -178,7 +178,7 @@ Abrir http://127.0.0.1:8000/ (redirige al panel de Producción). Los otros módu
 
 > `ModuleNotFoundError: No module named 'django_mongodb_backend'` significa que el entorno virtual no tiene las dependencias: ejecutar `pip install -r requirements.txt` con el entorno activado. Las colecciones de Producción y RRHH no existen hasta ejecutar `python manage.py migrate`.
 
-## 7. Datos de prueba y casos a reproducir
+## Datos de prueba y casos a reproducir
 
 El comando `cargar_datos_prueba` crea: parcelas *Invernadero Norte* (500 m²) y *Sur* (800 m²), variedades *Rosa Freedom* (90 días) y *Clavel Estándar* (70 días), un historial de 5 ciclos con controles de calidad, un ciclo listo para cosechar (`PROD-SIEMBRA-DEMO01`) e insumos `SEM-ROSA` (stock 500) y `SEM-POCO` (stock 5).
 
