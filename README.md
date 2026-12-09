@@ -107,6 +107,19 @@ Pool: *Gestión de Recursos Humanos*, con el carril **RRHH** como responsable de
 
 El resultado de este flujo es la entrada del DSS de RRHH (`/recursos-humanos/redistribucion/`), que separa al personal en *disponible* y *asignado* para apoyar la redistribución de trabajadores según los picos de demanda de las parcelas.
 
+**Proceso integrado del ERP (todos los módulos):**
+![BPMN integrado](sources/img/bpmn_integrado.png)
+
+Un solo pool con cuatro carriles: **Recursos Humanos**, **Producción**, **Inventarios** y **Gerencia (MIS / DSS)**. Muestra cómo un ciclo de cultivo pasa por los tres módulos sin reingresar datos:
+
+1. **Producción** inicia un nuevo ciclo y *registra la siembra*.
+2. **Inventarios** valida *¿stock de insumo suficiente?*. **No →** fin: siembra rechazada (el ciclo no se crea). **Sí →** descuenta el insumo y registra el movimiento en el kardex con `PROD-SIEMBRA-<código>`.
+3. **Recursos Humanos** *asigna un empleado a la parcela* y evalúa *¿empleado disponible?*. **No →** se finaliza su asignación previa y se vuelve a asignar. **Sí →** *registra la jornada* por actividad (siembra, riego, cosecha).
+4. **Producción** registra el *riego y la humedad*, la *cosecha* (`PROD-COS-<id>`) y el *control de calidad*. En *¿cumple estándar de exportación?*: **No →** el lote se descarta y se guarda el motivo; **Sí →** **Inventarios** *crea el lote de producto terminado* con ese mismo código.
+5. **Gerencia** recibe todo en un mismo lugar: aprobaciones y descartes de calidad, movimientos y stock del kardex y horas de personal (líneas punteadas = datos que alimentan los indicadores). Con eso *actualiza los KPIs MIS* (calidad, rendimiento, stock, merma y personal) y el *DSS* recomienda qué variedad sembrar y cómo redistribuir al personal. **Fin: ciclo cerrado.**
+
+Fuente vectorial: `sources/img/bpmn_integrado.svg`.
+
 **Identificadores y llaves compartidas entre módulos**
 
 | Llave | Origen | Destino | Uso |
