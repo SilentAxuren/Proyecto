@@ -1,8 +1,9 @@
+<p align="center">
+  <img src="sources/img/banner_afasp.png" alt="A.F.A.S.P. – Sistema ERP / DSS para Floricultura" width="100%" />
+</p>
+
 # A.F.A.S.P.
 ## Sistema ERP / DSS para Floricultura 🌸
-
- <img width="1024" height="572" alt="6a0d69d1-74c8-4f78-b06b-23a03b5d1262 (1)" src="https://github.com/user-attachments/assets/e5375f9f-29dc-49e2-b2a1-f33caff49428" />
-Imagen Prototipo
 
 ---
 
@@ -128,6 +129,36 @@ Aplicación Django `produccion` (modelos en `produccion/models.py`, reglas puras
 ![BPMN Producción](produccion/docs/bpmn_produccion.png)
 
 Responsables (carriles): operario de campo, supervisor de calidad y sistema ERP/Inventarios. Decisiones: *¿stock suficiente?* y *¿cumple estándar de exportación?*. **Rutas de excepción:** siembra rechazada por falta de stock y lote descartado por calidad. Fuente vectorial: `produccion/docs/bpmn_produccion.svg`.
+
+**Inventarios — Movimientos de insumos y control de stock:**
+![BPMN Inventarios](inventarios/bpmn_inventarios.jpg)
+
+Responsables (carriles): **Bodega / Operador TPS**, **Sistema ERP (Django + MongoDB)** y **Gerencia (Panel MIS)**. El proceso inicia con una *solicitud de movimiento*.
+
+1. **Registrar insumo o movimiento (TPS):** el bodeguero ingresa el insumo y la cantidad.
+2. **Decisión – ¿Tipo de movimiento?** (compuerta exclusiva):
+   * **Entrada por compra:** aumenta el stock del insumo.
+   * **Salida a Producción / RR.HH.:** consumo de insumos, por ejemplo al registrar una siembra (`PROD-SIEMBRA-<código>` queda como `id_transaccion_origen`).
+   * **Merma:** pérdida de insumo; la **justificación es obligatoria**.
+3. **Decisión – ¿Stock suficiente?** (salidas y mermas):
+   * **No (ruta de excepción) →** *Rechazar transacción y mostrar error*; el stock no cambia. **Fin: transacción rechazada.**
+   * **Sí →** el flujo pasa al Sistema ERP.
+4. **Sistema ERP:** *Actualizar stock en MongoDB* → *Registrar kardex inmutable* (`MovimientoInventario`, que no se edita ni se borra, para garantizar la trazabilidad).
+5. **Decisión – ¿Stock ≤ mínimo?** **Sí →** *Activar alerta de stock crítico*. **No →** se continúa sin alerta.
+6. **Gerencia (MIS):** en ambos casos se actualizan los KPIs de *valorización de inventario*, *stock crítico* y *merma*. **Fin: inventario auditado.**
+
+**Recursos Humanos — Asignación de campo y registro de jornada:**
+![BPMN Recursos Humanos](recursos_humanos/bpmn_rrhh.jpg)
+
+Pool: *Gestión de Recursos Humanos*, con el carril **RRHH** como responsable del proceso. El área o parcela (Producción / Inventarios) actúa como participante externo y envía, mediante un flujo de mensaje, la **solicitud de asignación o de estado** que dispara el evento de inicio.
+
+1. **Seleccionar empleado y parcela:** RRHH elige al trabajador y la parcela (`Parcela.id`) donde se necesita personal.
+2. **Verificar disponibilidad y turno:** se comprueba que el empleado esté activo y que no tenga ya una asignación activa (regla TPS de la vista `asignar_parcela`, que evita la doble asignación).
+3. **Decisión – ¿Empleado disponible?** (compuerta exclusiva):
+   * **Sí →** *Asignar empleado a parcela/actividad* (crea la `AsignacionParcela`) → *Registrar jornada y actividad* (`RegistroJornada` con horas y tipo de actividad: siembra, riego o cosecha) → *Actualizar estado y trazabilidad en el ERP*, de modo que la asignación es visible para Producción y alimenta el panel MIS (`/recursos-humanos/kpi/`). **Fin: jornada registrada.**
+   * **No (ruta de excepción) →** *Registrar conflicto de disponibilidad* → *Notificar rechazo* al usuario con el motivo; no se crea ninguna asignación. **Fin: no asignado.** Para reasignar a esa persona primero se debe *finalizar* su asignación activa (`/recursos-humanos/finalizar/<id>/`).
+
+El resultado de este flujo es la entrada del DSS de RRHH (`/recursos-humanos/redistribucion/`), que separa al personal en *disponible* y *asignado* para apoyar la redistribución de trabajadores según los picos de demanda de las parcelas.
 
 ## 4. Modelo de datos
 
